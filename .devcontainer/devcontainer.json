@@ -1,0 +1,8 @@
+{
+  "name": "Python Free-Threading Demo",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  // the demos run 4 threads, so fewer cores would hide the speedup
+  "hostRequirements": { "cpus": 4 },
+  "remoteEnv": { "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}" },
+  "onCreateCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh && ~/.local/bin/uv python install 3.14 3.14t"
+}

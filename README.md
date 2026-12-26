@@ -2,6 +2,12 @@
 
 Demonstrates Python 3.14's free-threading capabilities (PEP 703), which allows Python to run without the Global Interpreter Lock (GIL), enabling true parallel execution of threads.
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/belambert/py-freethread?quickstart=1)
+
+## Run in the Browser
+
+Click the badge above to open a 4-core GitHub Codespace with uv and both Python builds already installed, then skip to [Examples](#examples). Codespaces use your own GitHub quota, so stop or delete yours when you're done.
+
 ## Setup
 
 ### Install Python Versions
