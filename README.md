@@ -74,6 +74,20 @@ uv run --python 3.14t python -m py_freethread.io_bound
 
 **Expected**: Both show ~4x speedup. I/O operations release the GIL, so both versions perform similarly.
 
+### 4. Live Progress
+
+Watch one progress bar per thread while each does the same CPU-bound work.
+
+```bash
+# With GIL (standard Python)
+uv run --python 3.14 python -m py_freethread.live
+
+# Without GIL (free-threaded Python)
+uv run --python 3.14t python -m py_freethread.live
+```
+
+**Expected**: With the GIL, four bars crawl along sharing one core and take ~4x as long as a single thread. Free-threaded, all four move at close to full speed (~3-4x speedup on 4 cores).
+
 ## Key Takeaways
 
 - **CPU-bound tasks**: Free-threading enables true parallelism, providing near-linear speedup

@@ -7,7 +7,9 @@ authors = [
     { name = "Ben Lambert", email = "blambert@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "rich>=13.9.0",
+]
 keywords = ["python", "threading", "gil", "free-threading", "nogil", "parallelism"]
 classifiers = [
     "Development Status :: 4 - Beta",
