@@ -32,3 +32,6 @@ jobs:
 
       - name: Run io_bound
         run: uv run python -m py_freethread.io_bound
+
+      - name: Run live
+        run: uv run python -m py_freethread.live
