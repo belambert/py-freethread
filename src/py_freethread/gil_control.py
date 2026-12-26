@@ -47,9 +47,39 @@ def print_gil_info():
 
 def monitor_thread_execution(func, *args, duration: float = 1.0):
     """Monitor thread execution patterns to visualize parallelism."""
-    print(f"\n\nMonitoring thread execution for {duration}s...")
+    print(f"\n\nMonitoring thread execution for {duration}s per run...")
     print("=" * 50)
 
+    # the baseline must run alone: threads sharing the GIL each look slow,
+    # which would make the combined throughput look parallel
+    _, single_throughput = measure_throughput(func, *args, num_threads=1, duration=duration)
+    results, overall_throughput = measure_throughput(func, *args, num_threads=4, duration=duration)
+
+    print("\nPer-Thread Results:")
+    for r in results:
+        print(
+            f"  Thread {r['thread_id']}: "
+            f"{r['iterations']:,} iterations, "
+            f"{r['throughput']:.0f} iter/sec"
+        )
+
+    parallelism_ratio = overall_throughput / single_throughput
+
+    print("\nParallelism Analysis:")
+    print(f"  Single-thread throughput: {single_throughput:.0f} iter/sec")
+    print(f"  Multi-thread throughput: {overall_throughput:.0f} iter/sec")
+    print(f"  Parallelism factor: {parallelism_ratio:.2f}x")
+
+    if parallelism_ratio > 1.5:
+        print("  ✓ Threads are executing in parallel!")
+    else:
+        print("  ⚠️  Limited parallelism (likely due to GIL)")
+
+
+def measure_throughput(
+    func, *args, num_threads: int, duration: float
+) -> tuple[list[dict[str, float]], float]:
+    """Run func repeatedly in each thread; return per-thread results and overall iter/sec."""
     results = []
     lock = threading.Lock()
 
@@ -68,48 +98,20 @@ def monitor_thread_execution(func, *args, duration: float = 1.0):
                 {
                     "thread_id": thread_id,
                     "iterations": iterations,
-                    "time": elapsed,
                     "throughput": iterations / elapsed,
                 }
             )
 
-    num_threads = 4
     threads = [threading.Thread(target=worker, args=(i,)) for i in range(num_threads)]
 
-    start_time = time.perf_counter()
+    start = time.perf_counter()
     for t in threads:
         t.start()
     for t in threads:
         t.join()
-    total_time = time.perf_counter() - start_time
+    total_time = time.perf_counter() - start
 
-    # Print results
-    print("\nPer-Thread Results:")
-    total_iterations = 0
-    for r in results:
-        print(
-            f"  Thread {r['thread_id']}: "
-            f"{r['iterations']:,} iterations, "
-            f"{r['throughput']:.0f} iter/sec"
-        )
-        total_iterations += r["iterations"]
-
-    overall_throughput = total_iterations / total_time
-    print(f"\nOverall: {total_iterations:,} iterations, " f"{overall_throughput:.0f} iter/sec")
-
-    # Analyze parallelism
-    expected_parallel_throughput = results[0]["throughput"] * num_threads
-    parallelism_ratio = overall_throughput / results[0]["throughput"]
-
-    print(f"\nParallelism Analysis:")
-    print(f"  Single-thread throughput: {results[0]['throughput']:.0f} iter/sec")
-    print(f"  Multi-thread throughput: {overall_throughput:.0f} iter/sec")
-    print(f"  Parallelism factor: {parallelism_ratio:.2f}x")
-
-    if parallelism_ratio > 1.5:
-        print("  ✓ Threads are executing in parallel!")
-    else:
-        print("  ⚠️  Limited parallelism (likely due to GIL)")
+    return results, sum(r["iterations"] for r in results) / total_time
 
 
 def check_gil_status() -> dict:
